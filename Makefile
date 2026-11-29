@@ -5,7 +5,7 @@ LDLIBS  += -ldl
 
 BUILD   := build
 LIBS    := $(BUILD)/libaes_ttable.so $(BUILD)/libaes_ni.so
-BINS    := $(BUILD)/test_aes $(BUILD)/bench $(BUILD)/victim $(BUILD)/calibrate
+BINS    := $(BUILD)/test_aes $(BUILD)/bench $(BUILD)/victim $(BUILD)/calibrate $(BUILD)/attacker
 
 .PHONY: all test clean
 
@@ -35,6 +35,9 @@ $(BUILD)/victim: src/victim.c src/aes_loader.c include/aes_loader.h include/prot
 $(BUILD)/calibrate: tests/calibrate.c src/flush_reload.c include/flush_reload.h | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ tests/calibrate.c src/flush_reload.c -lpthread
 
+$(BUILD)/attacker: src/attacker.c src/flush_reload.c src/key_recovery.c src/aes_inverse.c \
+                   include/flush_reload.h include/key_recovery.h include/aes_inverse.h include/protocol.h | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ src/attacker.c src/flush_reload.c src/key_recovery.c src/aes_inverse.c -lpthread $(LDLIBS)
 
 test: $(LIBS) $(BUILD)/test_aes
 	$(BUILD)/test_aes $(BUILD)/libaes_ni.so $(BUILD)/libaes_ttable.so

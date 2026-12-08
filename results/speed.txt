@@ -1,0 +1,4 @@
+implementation           cycles/block (best of 5)
+AES-NI                   22.5
+T-table                  125.3
+T-table + Te4 preload    156.5

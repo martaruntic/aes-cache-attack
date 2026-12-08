@@ -7,7 +7,7 @@ BUILD   := build
 LIBS    := $(BUILD)/libaes_ttable.so $(BUILD)/libaes_preload.so $(BUILD)/libaes_ni.so
 BINS    := $(BUILD)/test_aes $(BUILD)/bench $(BUILD)/victim $(BUILD)/calibrate $(BUILD)/attacker
 
-.PHONY: all test eval clean
+.PHONY: all test check eval clean
 
 all: $(LIBS) $(BINS)
 
@@ -44,6 +44,9 @@ $(BUILD)/attacker: src/attacker.c src/flush_reload.c src/key_recovery.c src/aes_
 
 test: $(LIBS) $(BUILD)/test_aes
 	$(BUILD)/test_aes $(BUILD)/libaes_ni.so $(BUILD)/libaes_ttable.so $(BUILD)/libaes_preload.so
+
+check: all
+	./scripts/ci_check.sh
 
 eval: all
 	./scripts/run_eval.sh

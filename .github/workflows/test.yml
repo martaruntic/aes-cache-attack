@@ -1,0 +1,23 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: CPU
+        run: grep -m1 'model name' /proc/cpuinfo
+
+      - name: Build
+        run: make
+
+      - name: AES correctness
+        run: make test
+
+      - name: Attack and countermeasure
+        run: ./scripts/ci_check.sh

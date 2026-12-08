@@ -1,0 +1,5 @@
+[PASS] AES-NI                 FIPS-197 C.1
+[PASS] T-table                FIPS-197 C.1
+[PASS] T-table + Te4 preload  FIPS-197 C.1
+[PASS] T-table                matches AES-NI on 10000 random blocks
+[PASS] T-table + Te4 preload  matches AES-NI on 10000 random blocks

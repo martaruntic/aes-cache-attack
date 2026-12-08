@@ -1,6 +1,6 @@
 build/
 results/*.log
 results/*.csv
+__pycache__/
 .vscode/
 .idea/
-__pycache__/

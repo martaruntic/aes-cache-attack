@@ -4,10 +4,10 @@ CFLAGS  += -Iinclude
 LDLIBS  += -ldl
 
 BUILD   := build
-LIBS    := $(BUILD)/libaes_ttable.so $(BUILD)/libaes_ni.so
+LIBS    := $(BUILD)/libaes_ttable.so $(BUILD)/libaes_preload.so $(BUILD)/libaes_ni.so
 BINS    := $(BUILD)/test_aes $(BUILD)/bench $(BUILD)/victim $(BUILD)/calibrate $(BUILD)/attacker
 
-.PHONY: all test clean
+.PHONY: all test eval clean
 
 all: $(LIBS) $(BINS)
 
@@ -19,6 +19,9 @@ $(BUILD):
 
 $(BUILD)/libaes_ttable.so: src/aes_ttable.c src/aes_tables.c include/aes.h | $(BUILD)
 	$(CC) $(CFLAGS) -fPIC -shared -o $@ src/aes_ttable.c src/aes_tables.c
+
+$(BUILD)/libaes_preload.so: src/aes_ttable.c src/aes_tables.c include/aes.h | $(BUILD)
+	$(CC) $(CFLAGS) -DAES_PRELOAD -fPIC -shared -o $@ src/aes_ttable.c src/aes_tables.c
 
 $(BUILD)/libaes_ni.so: src/aes_ni.c include/aes.h | $(BUILD)
 	$(CC) $(CFLAGS) -maes -fPIC -shared -o $@ $<
@@ -40,7 +43,10 @@ $(BUILD)/attacker: src/attacker.c src/flush_reload.c src/key_recovery.c src/aes_
 	$(CC) $(CFLAGS) -o $@ src/attacker.c src/flush_reload.c src/key_recovery.c src/aes_inverse.c -lpthread $(LDLIBS)
 
 test: $(LIBS) $(BUILD)/test_aes
-	$(BUILD)/test_aes $(BUILD)/libaes_ni.so $(BUILD)/libaes_ttable.so
+	$(BUILD)/test_aes $(BUILD)/libaes_ni.so $(BUILD)/libaes_ttable.so $(BUILD)/libaes_preload.so
+
+eval: all
+	./scripts/run_eval.sh
 
 clean:
 	rm -rf $(BUILD)

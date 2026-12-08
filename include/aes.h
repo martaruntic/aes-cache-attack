@@ -3,12 +3,15 @@
 
 #include <stdint.h>
 
-// Common interface of the AES-128 implementations in this repo. Each one is
-// built as a shared library and loaded with dlopen, so the tests (and later
-// the victim) can run on any of them.
+// Common interface of all three AES-128 implementations in this repo:
 //
 //   libaes_ttable.so   T-table AES (vulnerable to cache attacks)
+//   libaes_preload.so  same code, but the last round table is fully loaded
+//                      into the cache before it is used (countermeasure)
 //   libaes_ni.so       AES-NI instructions, no tables at all
+//
+// The victim loads one of them with dlopen, so the attack can be run
+// against each implementation without changing the victim.
 
 #define AES_BLOCK_SIZE 16
 #define AES128_KEY_SIZE 16

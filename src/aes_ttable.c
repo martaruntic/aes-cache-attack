@@ -4,6 +4,11 @@
 // Each round is 16 table lookups whose indexes depend on the key. Which
 // cache lines of the tables are used therefore depends on the key too, and
 // that is what the attack in this repo measures.
+//
+// Built twice:
+//   default            -> libaes_ttable.so  (vulnerable)
+//   -DAES_PRELOAD      -> libaes_preload.so (loads all of Te4 before the
+//                                            last round)
 
 #include "aes.h"
 
@@ -83,6 +88,19 @@ void aes128_set_key(aes128_ctx *ctx, const uint8_t key[AES128_KEY_SIZE])
     memcpy(ctx->round_keys, rk, sizeof(rk));
 }
 
+#ifdef AES_PRELOAD
+// Countermeasure: read one entry from every cache line of Te4 right before
+// the last round. After this all 16 lines are cached no matter what the key
+// is, so the attacker sees every line as "used" every time.
+static inline void preload_te4(void)
+{
+    volatile uint32_t sink = 0;
+    for (int i = 0; i < 256; i += 16)
+        sink ^= ((const volatile uint32_t *)Te4)[i];
+    (void)sink;
+}
+#endif
+
 void aes128_encrypt(const aes128_ctx *ctx, const uint8_t in[AES_BLOCK_SIZE],
                     uint8_t out[AES_BLOCK_SIZE])
 {
@@ -107,6 +125,10 @@ void aes128_encrypt(const aes128_ctx *ctx, const uint8_t in[AES_BLOCK_SIZE],
         s3 = t3;
     }
 
+#ifdef AES_PRELOAD
+    preload_te4();
+#endif
+
     // Last round has no MixColumns, so it uses Te4 (the S-box repeated
     // in all four bytes). Every ciphertext byte is S[x] ^ k10 for some state
     // byte x, and the 16 lookups here are the ones the attack looks at.
@@ -128,5 +150,9 @@ void aes128_encrypt(const aes128_ctx *ctx, const uint8_t in[AES_BLOCK_SIZE],
 
 const char *aes128_impl_name(void)
 {
+#ifdef AES_PRELOAD
+    return "T-table + Te4 preload";
+#else
     return "T-table";
+#endif
 }
